@@ -256,7 +256,9 @@ async def websocket_live(websocket: WebSocket) -> None:
             dashboard_instance.active_connections.remove(websocket)
 
 
-def start_web_pipeline(host: str = "127.0.0.1", port: int = 8000) -> None:
+def start_web_pipeline(
+    host: str = "127.0.0.1", port: int = 8000, db_path: str | Path = "data/trades.db"
+) -> None:
     """Run pipeline and web dashboard concurrently on the same asyncio loop."""
     import uvicorn
     from run_pipeline import run_pipeline
@@ -266,7 +268,7 @@ def start_web_pipeline(host: str = "127.0.0.1", port: int = 8000) -> None:
         server = uvicorn.Server(config)
 
         # Run pipeline, uvicorn server, and broadcast loop concurrently
-        pipeline_task = asyncio.create_task(run_pipeline(dashboard_instance))
+        pipeline_task = asyncio.create_task(run_pipeline(dashboard_instance, db_path=db_path))
         server_task = asyncio.create_task(server.serve())
         broadcast_task = asyncio.create_task(dashboard_instance.broadcast_loop())
 
